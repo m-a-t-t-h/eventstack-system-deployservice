@@ -1,0 +1,41 @@
+{
+  "name":              "m-a-t-t-h/eventstack-deploy-service",
+  "version":           "0.1.0",
+  "authors":           [
+    {
+      "name":  "Matt Hoskison",
+      "email": "matt@hoskison.uk"
+    }
+  ],
+  "autoload":          {
+    "psr-4": {
+      "Matth\\EventStack\\System\\Deploy\\Service\\": "./src"
+    }
+  },
+  "repositories":      [
+    {
+      "type": "path",
+      "url":  "../../../packages/m-a-t-t-h/eventstack-common"
+    },
+    {
+      "type": "git",
+      "url":  "https://github.com/m-a-t-t-h/eventstack-common"
+    }
+  ],
+  "require":           {
+    "php":                         "^8.5",
+    "comlaude/laravel-amqp":       "^2.3",
+    "m-a-t-t-h/eventstack-common": "*"
+  },
+  "extra":             {
+    "laravel": {
+      "providers": [
+        "\\Matth\\EventStack\\System\\Deploy\\Service\\ServiceDeployerServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "dev",
+  "require-dev":       {
+    "laravel/laravel": "^13"
+  }
+}
