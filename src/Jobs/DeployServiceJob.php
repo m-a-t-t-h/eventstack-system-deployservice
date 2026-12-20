@@ -1,6 +1,6 @@
 <?php namespace Matth\EventStack\System\Deploy\Service\Jobs;
 
-use Matth\EventStack\Services\Common\UsesRabbitMq;
+use Matth\EventStack\Common\Services\UsesRabbitMq;
 use Matth\EventStack\System\Deploy\Service\DTO\DeployServiceDTO;
 
 class DeployServiceJob

@@ -1,6 +1,7 @@
 <?php namespace Matth\EventStack\System\Deploy\Service\Commands;
 
 use Illuminate\Console\Command;
+use Matth\EventStack\Models\Host;
 use Matth\EventStack\Services\Common\EventStack\EventStack;
 use Matth\EventStack\System\Deploy\Service\DeployServiceGuids;
 use Matth\EventStack\System\Deploy\Service\DTO\DeployServiceDTO;
@@ -10,7 +11,7 @@ class DeployServiceCommand extends Command
 {
     public const SERVICE_GUID = DeployServiceGuids::COMPONENT_GUID;
 
-    protected $signature = "eventstack:deploy:service {service} {to}";
+    protected $signature = "eventstack:deploy:service {service} {to} {--job-id=}";
     //
     public string $service_name = "eventstack:deployer:service";
     //
@@ -19,8 +20,30 @@ class DeployServiceCommand extends Command
     public function handle()
     {
         try {
-            $dto = new DeployServiceDTO(EventStack::generateJobId(), $this->argument("service"), $this->argument("to"));
-            EventStack::logServiceStartup(DeployServiceGuids::SERVICE_STARTUP, $this->service_name, EventStack::SERVICESTARTUP_INIT, $dto->toArray());
+
+            // ---- Check the host exists
+            //
+            $hostname = $this->argument("to");
+            $host     = Host::where("hostname", $hostname)->first();
+            if (!$host) {
+                $this->warn("Host [$hostname] does not exist");
+                exit(1);
+            }
+
+            // ---- Check the service exists
+            //
+            $servicename = $this->argument("service");
+//            $service = Service::where("service", $servicename)->first();
+//            if (!$service) {
+//                $this->warn("Service [$servicename] does not exist");
+//                exit(1);
+//            }
+
+            $job_id = $this->option("job-id");
+            $job_id = $job_id ?: EventStack::generateJobId();
+
+            $dto = new DeployServiceDTO($job_id, $servicename, $hostname);
+            EventStack::logServiceStartup(DeployServiceGuids::SERVICE_STARTUP, $this->service_name, EventStack::SERVICESTARTUP_INIT, $hostname, $dto->toArray());
 
             // ---- Send the job to RabbitMQ.
             //
@@ -31,9 +54,12 @@ class DeployServiceCommand extends Command
             //      3.  That drone supervisor
             //
             DeployServiceJob::dispatch($dto);
+
+            $this->info("Request to deploy $servicename on $hostname has been dispatched with job_id $job_id");
         }
         catch (\Throwable $e) {
-            EventStack::logServiceStartupFailure(DeployServiceGuids::SERVICE_STARTUP_FAILURE, $this->service_name, $e);
+            $this->warn($e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
+            EventStack::logServiceStartupFailure(DeployServiceGuids::SERVICE_STARTUP_FAILURE, $this->service_name, $e, $hostname);
         }
     }
 

@@ -1,6 +1,6 @@
 <?php namespace Matth\EventStack\System\Deploy\Service;
 
-use Matth\EventStack\DTOs\MagicGuids;
+use Matth\EventStack\Common\DTO\MagicGuids;
 
 class DeployServiceGuids extends MagicGuids
 {
