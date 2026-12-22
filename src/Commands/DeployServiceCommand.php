@@ -43,7 +43,7 @@ class DeployServiceCommand extends Command
             $job_id = $job_id ?: EventStack::generateJobId();
 
             $dto = new DeployServiceDTO($job_id, $servicename, $hostname);
-            EventStack::logServiceStartup(DeployServiceGuids::SERVICE_STARTUP, $this->service_name, EventStack::SERVICESTARTUP_INIT, $hostname, $dto->toArray());
+            EventStack::logServiceStatus(DeployServiceGuids::SERVICE_STARTUP, $this->service_name, EventStack::SERVICESTARTUP_INIT, $hostname, $dto->toArray());
 
             // ---- Send the job to RabbitMQ.
             //
@@ -59,7 +59,7 @@ class DeployServiceCommand extends Command
         }
         catch (\Throwable $e) {
             $this->warn($e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
-            EventStack::logServiceStartupFailure(DeployServiceGuids::SERVICE_STARTUP_FAILURE, $this->service_name, $e, $hostname);
+            EventStack::logServiceStatusFailure(DeployServiceGuids::SERVICE_STARTUP_FAILURE, $this->service_name, $e, $hostname);
         }
     }
 
