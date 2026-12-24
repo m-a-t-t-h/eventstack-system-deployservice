@@ -1,6 +1,6 @@
 {
   "name":              "m-a-t-t-h/eventstack-deploy-service",
-  "version":           "0.1.0",
+  "version":           "0.1.3",
   "authors":           [
     {
       "name":  "Matt Hoskison",
@@ -14,10 +14,6 @@
   },
   "repositories":      [
     {
-      "type": "path",
-      "url":  "../../../packages/m-a-t-t-h/eventstack-common"
-    },
-    {
       "type": "git",
       "url":  "https://github.com/m-a-t-t-h/eventstack-common"
     }
@@ -25,7 +21,7 @@
   "require":           {
     "php":                         "^8.5",
     "comlaude/laravel-amqp":       "^2.3",
-    "m-a-t-t-h/eventstack-common": "*"
+    "m-a-t-t-h/eventstack-common": "^0.1.3"
   },
   "extra":             {
     "laravel": {
